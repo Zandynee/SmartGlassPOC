@@ -1,4 +1,6 @@
-# Logs
+# ==========================================
+# Root / Web / General
+# ==========================================
 logs
 *.log
 npm-debug.log*
@@ -15,13 +17,50 @@ dist-ssr
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
-.idea
+.idea/
+*.iml
+*.ipr
+*.iws
 .DS_Store
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
+*.class
+*.pyc
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
 
-/src-tauri
-/public/mobile_app
+# ==========================================
+# Tauri / Rust (SmartGlassPOC/src-tauri)
+# ==========================================
+/src-tauri/target/
+/src-tauri/gen/schemas
+
+# ==========================================
+# Flutter / Dart (SmartGlassPOC/public/mobile_app/visioguard)
+# ==========================================
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+.widget_preview/
+
+# Root-anchored Flutter build & artifact paths
+/public/mobile_app/visioguard/build/
+/public/mobile_app/visioguard/coverage/
+/public/mobile_app/visioguard/android/app/debug
+/public/mobile_app/visioguard/android/app/profile
+/public/mobile_app/visioguard/android/app/release
+
+# Symbolication & Obfuscation related
+app.*.symbols
+app.*.map.json

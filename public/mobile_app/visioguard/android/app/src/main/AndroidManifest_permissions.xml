@@ -1,0 +1,15 @@
+<!-- Put these inside <manifest> in android/app/src/main/AndroidManifest.xml, above <application> -->
+<uses-feature android:name="android.hardware.bluetooth_le" android:required="true"/>
+
+<!-- BLE (Android 12+) -->
+<uses-permission android:name="android.permission.BLUETOOTH_SCAN"
+    android:usesPermissionFlags="neverForLocation"/>
+<uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
+
+<!-- BLE (Android 11 and older) -->
+<uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"/>
+<uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30"/>
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30"/>
+
+<!-- Alerts (Android 13+) -->
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>

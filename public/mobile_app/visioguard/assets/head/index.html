@@ -1,0 +1,61 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #f0f0f0; }
+  model-viewer { width: 100%; height: 100%; background: #f0f0f0; --poster-color: transparent; }
+</style>
+<!-- model-viewer 4.1.0, bundled for offline use. Don't upgrade to 4.2+ : in those
+     versions changing `orientation` throws inside the AR renderer (null presentedScene). -->
+<script type="module" src="model-viewer.min.js"></script>
+</head>
+<body>
+<!--
+  Shows assets/head/head.glb. No camera-controls on purpose: the head is driven
+  by the IMU, and touches must pass through to the scrolling page.
+  Camera framing: tweak camera-orbit (theta phi radius), camera-target and
+  field-of-view below if the head is too small / off-centre for your model.
+-->
+<model-viewer id="head"
+  interaction-prompt="none"
+  shadow-intensity="0"
+  exposure="1"
+  camera-orbit="0deg 90deg auto"
+  disable-zoom disable-pan disable-tap>
+</model-viewer>
+
+<script>
+  function post(msg) { try { window.VG && window.VG.postMessage(msg); } catch (e) {} }
+
+  // ── load the model (Draco decoder is bundled → works offline) ──
+  customElements.whenDefined('model-viewer').then(function () {
+    var mv = document.getElementById('head');
+    customElements.get('model-viewer').dracoDecoderLocation = location.origin + '/draco/';
+    mv.addEventListener('load',  function () { post('loaded'); });
+    mv.addEventListener('error', function () { post('error'); });
+    mv.src = 'head.glb';
+  });
+
+  // ── head pose from Flutter: vgSetHead(roll, pitch, yaw) in degrees, already
+  //    scaled/signed like the desktop app (z = roll, x = pitch, y = yaw).
+  //    Eased every frame so ~15 Hz sensor updates look fluid. ──
+  var cur = [0, 0, 0], tgt = [0, 0, 0], EASE = 0.12;
+  window.vgSetHead = function (r, p, y) { tgt = [r, p, y]; };
+
+  (function loop() {
+    var mv = document.getElementById('head'), moved = false;
+    for (var i = 0; i < 3; i++) {
+      var d = tgt[i] - cur[i];
+      if (Math.abs(d) > 0.02) { cur[i] += d * EASE; moved = true; }
+    }
+    // model-viewer "orientation" = "roll pitch yaw" = rotation about Z, X, Y
+    if (moved && mv) {
+      mv.orientation = cur[0].toFixed(2) + 'deg ' + cur[1].toFixed(2) + 'deg ' + cur[2].toFixed(2) + 'deg';
+    }
+    requestAnimationFrame(loop);
+  })();
+</script>
+</body>
+</html>
